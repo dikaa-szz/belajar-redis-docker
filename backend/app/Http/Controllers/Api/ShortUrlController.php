@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -40,7 +39,6 @@ class ShortUrlController extends Controller
         ]);
 
         $this->putCache($shortCode, $validated['original_url']);
-
         return response()->json([
             'success' => true,
             'message' => 'Short URL berhasil dibuat!',

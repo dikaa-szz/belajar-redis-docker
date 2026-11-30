@@ -227,7 +227,6 @@ export function App() {
       setActiveQrCode(null);
       return;
     }
-
     const dataUrl = await generateQrDataUrl(code, targetUrl, qrCustom, 260);
     if (dataUrl) {
       setActiveQrCode(code);
