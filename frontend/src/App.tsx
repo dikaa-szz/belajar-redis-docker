@@ -175,7 +175,6 @@ export function App() {
     if (qrImageMap[cacheKey]) {
       return qrImageMap[cacheKey];
     }
-
     try {
       const dataUrl = await QRCode.toDataURL(targetUrl, {
         width: widthPx,
@@ -204,7 +203,6 @@ export function App() {
         : history.find((item) => item.short_code === activeQrCode);
 
     if (!targetItem) return;
-
     let cancelled = false;
     void (async () => {
       const dataUrl = await generateQrDataUrl(
