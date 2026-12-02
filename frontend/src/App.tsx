@@ -124,6 +124,9 @@ export function App() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [sharedCode, setSharedCode] = useState<string | null>(null);
 
+  // Kunci menu aksi tambahan per item (misal: "result:kode" atau "history:kode")
+  const [expandedMenuKey, setExpandedMenuKey] = useState<string | null>(null);
+
   // State untuk Custom QR Code
   const [activeQrCode, setActiveQrCode] = useState<string | null>(null);
   const [qrCustom, setQrCustom] = useState<QrCustomization>(DEFAULT_QR_CUSTOM);
@@ -162,6 +165,10 @@ export function App() {
     };
   }, []);
 
+  const toggleActionMenu = (menuKey: string) => {
+    setExpandedMenuKey((prev) => (prev === menuKey ? null : menuKey));
+  };
+
   const buildQrCacheKey = (code: string, custom: QrCustomization) =>
     `${code}|${custom.fgColor}|${custom.bgColor}|${custom.errorCorrectionLevel}|${custom.downloadSize}`;
 
@@ -175,6 +182,7 @@ export function App() {
     if (qrImageMap[cacheKey]) {
       return qrImageMap[cacheKey];
     }
+
     try {
       const dataUrl = await QRCode.toDataURL(targetUrl, {
         width: widthPx,
@@ -203,6 +211,7 @@ export function App() {
         : history.find((item) => item.short_code === activeQrCode);
 
     if (!targetItem) return;
+
     let cancelled = false;
     void (async () => {
       const dataUrl = await generateQrDataUrl(
@@ -227,6 +236,7 @@ export function App() {
       setActiveQrCode(null);
       return;
     }
+
     const dataUrl = await generateQrDataUrl(code, targetUrl, qrCustom, 260);
     if (dataUrl) {
       setActiveQrCode(code);
@@ -434,6 +444,7 @@ export function App() {
     setQrError('');
     setResult(null);
     setCopiedCode(null);
+    setExpandedMenuKey(null);
     setIsLoading(true);
 
     const cleanCustomCode = slugifyCode(customCode);
@@ -487,6 +498,7 @@ export function App() {
     setStatusNotice('');
     setEditingCode(code);
     setRenameInput(code);
+    setExpandedMenuKey(null);
   };
 
   const cancelRename = () => {
@@ -621,12 +633,126 @@ export function App() {
     if (activeQrCode === code) {
       setActiveQrCode(null);
     }
+    setExpandedMenuKey((prev) =>
+      prev === `result:${code}` || prev === `history:${code}` ? null : prev
+    );
   };
 
   const handleClearHistory = () => {
     setHistory([]);
     cancelRename();
     setActiveQrCode(null);
+    setExpandedMenuKey(null);
+  };
+
+  const renderLinkActions = (
+    item: ShortUrlData,
+    variant: 'result' | 'history'
+  ) => {
+    const menuKey = `${variant}:${item.short_code}`;
+    const isMenuOpen = expandedMenuKey === menuKey;
+    const isPrimary = variant === 'result';
+    const baseBtnStyle = isPrimary ? styles.secondaryButton : styles.miniButton;
+
+    return (
+      <div style={styles.actionsWrapper}>
+        <div style={styles.actionGroup}>
+          <button
+            type="button"
+            onClick={() => void handleCopy(item.short_url, item.short_code)}
+            style={baseBtnStyle}
+          >
+            {copiedCode === item.short_code ? 'Tersalin' : 'Salin'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleNativeShare(item)}
+            style={baseBtnStyle}
+          >
+            {sharedCode === item.short_code ? 'Dibagikan' : 'Bagikan'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleToggleQr(item.short_code, item.short_url)}
+            style={baseBtnStyle}
+          >
+            {activeQrCode === item.short_code ? 'Tutup QR' : 'Custom QR'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleActionMenu(menuKey)}
+            aria-expanded={isMenuOpen}
+            style={{
+              ...baseBtnStyle,
+              ...(isMenuOpen ? styles.moreButtonActive : {}),
+            }}
+          >
+            {isMenuOpen ? 'Tutup Opsi' : 'Lainnya'}
+          </button>
+        </div>
+
+        {isMenuOpen && (
+          <div style={styles.secondaryMenuBox}>
+            <a
+              href={getWhatsAppShareUrl(item)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setExpandedMenuKey(null)}
+              style={{ ...styles.miniButton, textDecoration: 'none' }}
+            >
+              WhatsApp
+            </a>
+
+            <a
+              href={getTelegramShareUrl(item)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setExpandedMenuKey(null)}
+              style={{ ...styles.miniButton, textDecoration: 'none' }}
+            >
+              Telegram
+            </a>
+
+            <button
+              type="button"
+              onClick={() => startRename(item.short_code)}
+              style={styles.miniButton}
+            >
+              Ganti Nama
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setExpandedMenuKey(null);
+                void fetchStatsByCode(item.short_code, { selectAsActiveStats: true });
+              }}
+              disabled={refreshingCode === item.short_code}
+              style={styles.miniButton}
+            >
+              {refreshingCode === item.short_code
+                ? 'Memuat...'
+                : isPrimary
+                ? 'Refresh Klik'
+                : 'Update Klik'}
+            </button>
+
+            {variant === 'history' && (
+              <button
+                type="button"
+                onClick={() => handleRemoveHistoryItem(item.short_code)}
+                style={styles.miniDangerButton}
+              >
+                Buang
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const renderQrPanel = (code: string, shortUrl: string) => {
@@ -929,62 +1055,7 @@ export function App() {
                   {result.short_url}
                 </a>
 
-                <div style={styles.actionGroup}>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(result.short_url, result.short_code)}
-                    style={styles.secondaryButton}
-                  >
-                    {copiedCode === result.short_code ? 'Tersalin' : 'Salin'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleNativeShare(result)}
-                    style={styles.secondaryButton}
-                  >
-                    {sharedCode === result.short_code ? 'Dibagikan' : 'Bagikan'}
-                  </button>
-                  <a
-                    href={getWhatsAppShareUrl(result)}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ ...styles.secondaryButton, textDecoration: 'none' }}
-                  >
-                    WhatsApp
-                  </a>
-                  <a
-                    href={getTelegramShareUrl(result)}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ ...styles.secondaryButton, textDecoration: 'none' }}
-                  >
-                    Telegram
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleQr(result.short_code, result.short_url)}
-                    style={styles.secondaryButton}
-                  >
-                    {activeQrCode === result.short_code ? 'Tutup Custom QR' : 'Custom QR'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => startRename(result.short_code)}
-                    style={styles.secondaryButton}
-                  >
-                    Ganti Nama
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void fetchStatsByCode(result.short_code, { selectAsActiveStats: true })
-                    }
-                    disabled={refreshingCode === result.short_code}
-                    style={styles.secondaryButton}
-                  >
-                    {refreshingCode === result.short_code ? 'Memuat...' : 'Refresh Klik'}
-                  </button>
-                </div>
+                {renderLinkActions(result, 'result')}
               </div>
 
               {renderQrPanel(result.short_code, result.short_url)}
@@ -1098,70 +1169,7 @@ export function App() {
                     {renderQrPanel(item.short_code, item.short_url)}
                     {editingCode === item.short_code && renderRenameForm(item.short_code)}
 
-                    <div style={styles.actionGroup}>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(item.short_url, item.short_code)}
-                        style={styles.miniButton}
-                      >
-                        {copiedCode === item.short_code ? 'Tersalin' : 'Salin'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleNativeShare(item)}
-                        style={styles.miniButton}
-                      >
-                        {sharedCode === item.short_code ? 'Dibagikan' : 'Bagikan'}
-                      </button>
-                      <a
-                        href={getWhatsAppShareUrl(item)}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ ...styles.miniButton, textDecoration: 'none' }}
-                      >
-                        WhatsApp
-                      </a>
-                      <a
-                        href={getTelegramShareUrl(item)}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ ...styles.miniButton, textDecoration: 'none' }}
-                      >
-                        Telegram
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleQr(item.short_code, item.short_url)}
-                        style={styles.miniButton}
-                      >
-                        {activeQrCode === item.short_code ? 'Tutup QR' : 'Custom QR'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => startRename(item.short_code)}
-                        style={styles.miniButton}
-                      >
-                        Ganti Nama
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setStatsCode(item.short_code);
-                          void fetchStatsByCode(item.short_code, { selectAsActiveStats: true });
-                        }}
-                        disabled={refreshingCode === item.short_code}
-                        style={styles.miniButton}
-                      >
-                        {refreshingCode === item.short_code ? '...' : 'Update Klik'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveHistoryItem(item.short_code)}
-                        style={styles.miniDangerButton}
-                      >
-                        Buang
-                      </button>
-                    </div>
+                    {renderLinkActions(item, 'history')}
                   </div>
                 ))}
               </div>
@@ -1291,6 +1299,11 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'inline-flex',
     alignItems: 'center',
   },
+  moreButtonActive: {
+    borderColor: '#93c5fd',
+    backgroundColor: '#eff6ff',
+    color: '#1d4ed8',
+  },
   dangerOutlineButton: {
     padding: '6px 12px',
     borderRadius: '7px',
@@ -1354,7 +1367,7 @@ const styles: Record<string, React.CSSProperties> = {
   shortUrlRow: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: '12px',
     flexWrap: 'wrap',
   },
@@ -1364,11 +1377,26 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#2563eb',
     wordBreak: 'break-all',
   },
+  actionsWrapper: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+  },
   actionGroup: {
     display: 'flex',
     gap: '8px',
     flexWrap: 'wrap',
     alignItems: 'center',
+  },
+  secondaryMenuBox: {
+    display: 'flex',
+    gap: '6px',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    padding: '8px 10px',
+    borderRadius: '8px',
+    backgroundColor: '#ffffff',
+    border: '1px solid #e2e8f0',
   },
   qrBox: {
     padding: '14px',
@@ -1656,4 +1684,5 @@ const styles: Record<string, React.CSSProperties> = {
     cursor: 'pointer',
   },
 };
+
 export default App;
