@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import QRCode from 'qrcode';
+import './App.css';
 
 const API_BASE_URL = 'http://127.0.0.1:8001/api';
 const HISTORY_STORAGE_KEY = 'url_shortener_history_v1';
@@ -652,15 +653,17 @@ export function App() {
     const menuKey = `${variant}:${item.short_code}`;
     const isMenuOpen = expandedMenuKey === menuKey;
     const isPrimary = variant === 'result';
-    const baseBtnStyle = isPrimary ? styles.secondaryButton : styles.miniButton;
+    const baseBtnClass = isPrimary
+      ? 'us-btn us-btn--secondary'
+      : 'us-btn us-btn--mini';
 
     return (
-      <div style={styles.actionsWrapper}>
-        <div style={styles.actionGroup}>
+      <div className="us-actions-wrapper">
+        <div className="us-action-group">
           <button
             type="button"
             onClick={() => void handleCopy(item.short_url, item.short_code)}
-            style={baseBtnStyle}
+            className={baseBtnClass}
           >
             {copiedCode === item.short_code ? 'Tersalin' : 'Salin'}
           </button>
@@ -668,7 +671,7 @@ export function App() {
           <button
             type="button"
             onClick={() => void handleNativeShare(item)}
-            style={baseBtnStyle}
+            className={baseBtnClass}
           >
             {sharedCode === item.short_code ? 'Dibagikan' : 'Bagikan'}
           </button>
@@ -676,7 +679,7 @@ export function App() {
           <button
             type="button"
             onClick={() => void handleToggleQr(item.short_code, item.short_url)}
-            style={baseBtnStyle}
+            className={baseBtnClass}
           >
             {activeQrCode === item.short_code ? 'Tutup QR' : 'Custom QR'}
           </button>
@@ -685,23 +688,20 @@ export function App() {
             type="button"
             onClick={() => toggleActionMenu(menuKey)}
             aria-expanded={isMenuOpen}
-            style={{
-              ...baseBtnStyle,
-              ...(isMenuOpen ? styles.moreButtonActive : {}),
-            }}
+            className={`${baseBtnClass}${isMenuOpen ? ' us-btn--active' : ''}`}
           >
             {isMenuOpen ? 'Tutup Opsi' : 'Lainnya'}
           </button>
         </div>
 
         {isMenuOpen && (
-          <div style={styles.secondaryMenuBox}>
+          <div className="us-secondary-menu">
             <a
               href={getWhatsAppShareUrl(item)}
               target="_blank"
               rel="noreferrer"
               onClick={() => setExpandedMenuKey(null)}
-              style={{ ...styles.miniButton, textDecoration: 'none' }}
+              className="us-btn us-btn--mini"
             >
               WhatsApp
             </a>
@@ -711,7 +711,7 @@ export function App() {
               target="_blank"
               rel="noreferrer"
               onClick={() => setExpandedMenuKey(null)}
-              style={{ ...styles.miniButton, textDecoration: 'none' }}
+              className="us-btn us-btn--mini"
             >
               Telegram
             </a>
@@ -719,7 +719,7 @@ export function App() {
             <button
               type="button"
               onClick={() => startRename(item.short_code)}
-              style={styles.miniButton}
+              className="us-btn us-btn--mini"
             >
               Ganti Nama
             </button>
@@ -731,7 +731,7 @@ export function App() {
                 void fetchStatsByCode(item.short_code, { selectAsActiveStats: true });
               }}
               disabled={refreshingCode === item.short_code}
-              style={styles.miniButton}
+              className="us-btn us-btn--mini"
             >
               {refreshingCode === item.short_code
                 ? 'Memuat...'
@@ -744,7 +744,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => handleRemoveHistoryItem(item.short_code)}
-                style={styles.miniDangerButton}
+                className="us-btn us-btn--mini-danger"
               >
                 Buang
               </button>
@@ -761,29 +761,27 @@ export function App() {
     const imgSrc = qrImageMap[previewKey];
 
     return (
-      <div style={styles.qrBox}>
-        <div style={styles.qrLayout}>
-          <div style={styles.qrPreviewCol}>
+      <div className="us-qr-box">
+        <div className="us-qr-layout">
+          <div className="us-qr-preview-col">
             {imgSrc ? (
               <img
                 src={imgSrc}
                 alt={`QR Code untuk ${shortUrl}`}
-                style={{
-                  ...styles.qrImage,
-                  backgroundColor: qrCustom.bgColor,
-                }}
+                style={{ backgroundColor: qrCustom.bgColor }}
+                className="us-qr-image"
               />
             ) : (
-              <div style={styles.qrPlaceholder}>Membuat QR...</div>
+              <div className="us-qr-placeholder">Membuat QR...</div>
             )}
-            <div style={styles.qrCaption}>
+            <div className="us-qr-caption">
               Target: <strong>{shortUrl}</strong>
             </div>
           </div>
 
-          <div style={styles.qrControlsCol}>
-            <div style={styles.qrSectionLabel}>Preset Tema Cepat</div>
-            <div style={styles.presetRow}>
+          <div className="us-qr-controls-col">
+            <div className="us-qr-section-label">Preset Tema Cepat</div>
+            <div className="us-preset-row">
               {QR_COLOR_PRESETS.map((preset) => {
                 const isSelected =
                   qrCustom.fgColor.toLowerCase() === preset.fg.toLowerCase() &&
@@ -799,18 +797,14 @@ export function App() {
                         bgColor: preset.bg,
                       }))
                     }
-                    style={{
-                      ...styles.presetChip,
-                      borderColor: isSelected ? '#2563eb' : '#cbd5e1',
-                      backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
-                    }}
+                    className={`us-preset-chip${isSelected ? ' us-preset-chip--active' : ''}`}
                   >
                     <span
                       style={{
-                        ...styles.swatchDot,
                         backgroundColor: preset.fg,
                         borderColor: preset.bg,
                       }}
+                      className="us-swatch-dot"
                     />
                     <span>{preset.label}</span>
                   </button>
@@ -818,40 +812,40 @@ export function App() {
               })}
             </div>
 
-            <div style={styles.qrColorGrid}>
-              <label style={styles.qrFieldLabel}>
+            <div className="us-qr-color-grid">
+              <label className="us-qr-field-label">
                 <span>Warna QR</span>
-                <div style={styles.colorInputWrap}>
+                <div className="us-color-input-wrap">
                   <input
                     type="color"
                     value={qrCustom.fgColor}
                     onChange={(e) =>
                       setQrCustom((prev) => ({ ...prev, fgColor: e.target.value }))
                     }
-                    style={styles.colorPicker}
+                    className="us-color-picker"
                   />
-                  <span style={styles.colorHex}>{qrCustom.fgColor.toUpperCase()}</span>
+                  <span className="us-color-hex">{qrCustom.fgColor.toUpperCase()}</span>
                 </div>
               </label>
 
-              <label style={styles.qrFieldLabel}>
+              <label className="us-qr-field-label">
                 <span>Warna Latar</span>
-                <div style={styles.colorInputWrap}>
+                <div className="us-color-input-wrap">
                   <input
                     type="color"
                     value={qrCustom.bgColor}
                     onChange={(e) =>
                       setQrCustom((prev) => ({ ...prev, bgColor: e.target.value }))
                     }
-                    style={styles.colorPicker}
+                    className="us-color-picker"
                   />
-                  <span style={styles.colorHex}>{qrCustom.bgColor.toUpperCase()}</span>
+                  <span className="us-color-hex">{qrCustom.bgColor.toUpperCase()}</span>
                 </div>
               </label>
             </div>
 
-            <div style={styles.qrColorGrid}>
-              <label style={styles.qrFieldLabel}>
+            <div className="us-qr-color-grid">
+              <label className="us-qr-field-label">
                 <span>Resolusi Unduh</span>
                 <select
                   value={qrCustom.downloadSize}
@@ -861,7 +855,7 @@ export function App() {
                       downloadSize: Number(e.target.value),
                     }))
                   }
-                  style={styles.qrSelect}
+                  className="us-qr-select"
                 >
                   <option value={240}>240 x 240 px</option>
                   <option value={400}>400 x 400 px</option>
@@ -869,7 +863,7 @@ export function App() {
                 </select>
               </label>
 
-              <label style={styles.qrFieldLabel}>
+              <label className="us-qr-field-label">
                 <span>Error Correction</span>
                 <select
                   value={qrCustom.errorCorrectionLevel}
@@ -879,7 +873,7 @@ export function App() {
                       errorCorrectionLevel: e.target.value as QrErrorCorrectionLevel,
                     }))
                   }
-                  style={styles.qrSelect}
+                  className="us-qr-select"
                 >
                   <option value="L">L — Rendah (7%)</option>
                   <option value="M">M — Sedang (15%)</option>
@@ -889,32 +883,32 @@ export function App() {
               </label>
             </div>
 
-            <div style={styles.actionGroup}>
+            <div className="us-action-group">
               <button
                 type="button"
                 onClick={() => void handleDownloadQr(code, shortUrl)}
-                style={styles.miniPrimaryButton}
+                className="us-btn us-btn--mini-primary"
               >
                 Unduh PNG ({qrCustom.downloadSize}px)
               </button>
               <button
                 type="button"
                 onClick={() => void handleCopyQrImage(code, shortUrl)}
-                style={styles.miniButton}
+                className="us-btn us-btn--mini"
               >
                 {copiedQrCode === code ? 'Gambar Tersalin' : 'Salin Gambar'}
               </button>
               <button
                 type="button"
                 onClick={() => setQrCustom(DEFAULT_QR_CUSTOM)}
-                style={styles.miniButton}
+                className="us-btn us-btn--mini"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={() => setActiveQrCode(null)}
-                style={styles.miniButton}
+                className="us-btn us-btn--mini"
               >
                 Tutup
               </button>
@@ -928,20 +922,20 @@ export function App() {
   const renderRenameForm = (currentCode: string) => (
     <form
       onSubmit={(e) => void handleRenameSubmit(e, currentCode)}
-      style={styles.renameForm}
+      className="us-rename-form"
     >
       <input
         type="text"
         value={renameInput}
         onChange={(e) => setRenameInput(e.target.value)}
         placeholder="nama-baru-link"
-        style={styles.renameInput}
+        className="us-rename-input"
         autoFocus
       />
       <button
         type="submit"
         disabled={isRenaming}
-        style={styles.miniPrimaryButton}
+        className="us-btn us-btn--mini-primary"
       >
         {isRenaming ? 'Menyimpan...' : 'Simpan Nama'}
       </button>
@@ -949,7 +943,7 @@ export function App() {
         type="button"
         onClick={cancelRename}
         disabled={isRenaming}
-        style={styles.miniButton}
+        className="us-btn us-btn--mini"
       >
         Batal
       </button>
@@ -957,23 +951,23 @@ export function App() {
   );
 
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        <header style={styles.header}>
-          <div style={styles.badgeRow}>
-            <span style={styles.badge}>Custom QR Code</span>
-            <span style={styles.badge}>Bagikan Link</span>
+    <div className="us-page">
+      <div className="us-container">
+        <header className="us-header">
+          <div className="us-badge-row">
+            <span className="us-badge">Custom QR Code</span>
+            <span className="us-badge">Bagikan Link</span>
           </div>
-          <h1 style={styles.title}>URL Shortener Dashboard</h1>
-          <p style={styles.subtitle}>
+          <h1 className="us-title">URL Shortener Dashboard</h1>
+          <p className="us-subtitle">
             Pendekkan URL, atur nama custom agar rapi, kustomisasi QR Code, bagikan link, dan pantau klik secara langsung.
           </p>
         </header>
 
-        <section style={styles.card} aria-label="Form Buat Short URL">
-          <form onSubmit={handleSubmit} style={styles.form}>
-            <div style={styles.fieldGroup}>
-              <label htmlFor="original-url" style={styles.label}>
+        <section className="us-card" aria-label="Form Buat Short URL">
+          <form onSubmit={handleSubmit} className="us-form">
+            <div className="us-field-group">
+              <label htmlFor="original-url" className="us-label">
                 URL Asli
               </label>
               <input
@@ -983,13 +977,13 @@ export function App() {
                 placeholder="https://example.com/artikel-atau-halaman-panjang"
                 value={originalUrl}
                 onChange={(e) => setOriginalUrl(e.target.value)}
-                style={styles.input}
+                className="us-input"
               />
             </div>
 
-            <div style={styles.fieldGroup}>
-              <label htmlFor="custom-code" style={styles.label}>
-                Custom Nama Link <span style={styles.optional}>(Opsional — huruf, angka, -, _)</span>
+            <div className="us-field-group">
+              <label htmlFor="custom-code" className="us-label">
+                Custom Nama Link <span className="us-optional">(Opsional — huruf, angka, -, _)</span>
               </label>
               <input
                 id="custom-code"
@@ -997,10 +991,10 @@ export function App() {
                 placeholder="contoh: promo-spesial"
                 value={customCode}
                 onChange={(e) => setCustomCode(e.target.value)}
-                style={styles.input}
+                className="us-input"
               />
               {customCode.trim() !== '' && (
-                <span style={styles.helperText}>
+                <span className="us-helper-text">
                   Pratinjau nama rapi: <strong>{slugifyCode(customCode) || '-'}</strong>
                 </span>
               )}
@@ -1009,48 +1003,44 @@ export function App() {
             <button
               type="submit"
               disabled={isLoading}
-              style={{
-                ...styles.primaryButton,
-                opacity: isLoading ? 0.65 : 1,
-                cursor: isLoading ? 'not-allowed' : 'pointer',
-              }}
+              className="us-btn us-btn--primary"
             >
               {isLoading ? 'Membuat Short URL...' : 'Buat Short URL'}
             </button>
           </form>
 
           {statusNotice && (
-            <div role="status" style={styles.noticeBox}>
+            <div role="status" className="us-notice-box">
               {statusNotice}
             </div>
           )}
 
           {qrError && (
-            <div role="alert" style={styles.errorBox}>
+            <div role="alert" className="us-error-box">
               {qrError}
             </div>
           )}
 
           {errorMessage && (
-            <div role="alert" style={styles.errorBox}>
+            <div role="alert" className="us-error-box">
               {errorMessage}
             </div>
           )}
 
           {result && (
-            <div style={styles.resultBox}>
-              <div style={styles.resultHeader}>
-                <span style={styles.resultTag}>Berhasil Dibuat</span>
-                <span style={styles.clickPill}>{result.clicks} Klik</span>
+            <div className="us-result-box">
+              <div className="us-result-header">
+                <span className="us-result-tag">Berhasil Dibuat</span>
+                <span className="us-click-pill">{result.clicks} Klik</span>
               </div>
 
-              <div style={styles.shortUrlRow}>
+              <div className="us-short-url-row">
                 <a
                   href={result.short_url}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => handleLinkClick(result)}
-                  style={styles.shortUrlLink}
+                  className="us-short-url-link"
                 >
                   {result.short_url}
                 </a>
@@ -1061,82 +1051,107 @@ export function App() {
               {renderQrPanel(result.short_code, result.short_url)}
               {editingCode === result.short_code && renderRenameForm(result.short_code)}
 
-              <div style={styles.metaText}>
-                <div><strong>Nama / Kode:</strong> {result.short_code}</div>
-                <div style={{ wordBreak: 'break-all' }}><strong>Tujuan:</strong> {result.original_url}</div>
+              <div className="us-meta-text">
+                <div>
+                  <strong>Kode / Alias:</strong>{' '}
+                  <code className="us-code-chip">{result.short_code}</code>
+                </div>
+                <div className="us-break-all">
+                  <strong>URL Tujuan:</strong> {result.original_url}
+                </div>
               </div>
             </div>
           )}
         </section>
 
-        <div style={styles.grid}>
-          <section style={styles.card} aria-label="Cek Statistik Klik">
-            <div style={styles.statsHeaderRow}>
+        <div className="us-grid">
+          <section className="us-card" aria-label="Cek Statistik Klik">
+            <div className="us-stats-header">
               <div>
-                <h2 style={styles.sectionTitle}>Statistik Klik Realtime</h2>
-                <p style={styles.sectionDesc}>
-                  Angka naik otomatis saat link diklik & disinkronkan tiap 3 detik.
+                <h2 className="us-section-title">Statistik Klik Realtime</h2>
+                <p className="us-section-desc">
+                  Angka naik otomatis saat link diklik &amp; disinkronkan tiap 3 detik.
                 </p>
               </div>
-              <label style={styles.toggleLabel}>
-                <input
-                  type="checkbox"
-                  checked={liveSync}
-                  onChange={(e) => setLiveSync(e.target.checked)}
-                />
-                <span>Auto-sync</span>
-              </label>
+
+              <div className="us-sync-controls">
+                <span
+                  className={`us-sync-pill ${
+                    liveSync ? 'us-sync-pill--live' : 'us-sync-pill--paused'
+                  }`}
+                >
+                  <span className="us-sync-dot" aria-hidden="true" />
+                  <span>{liveSync ? 'Live Sync Aktif' : 'Jeda'}</span>
+                </span>
+
+                <label className="us-toggle-label">
+                  <input
+                    type="checkbox"
+                    checked={liveSync}
+                    onChange={(e) => setLiveSync(e.target.checked)}
+                  />
+                  <span>Auto-sync</span>
+                </label>
+              </div>
             </div>
 
-            <form onSubmit={handleStatsSubmit} style={styles.statsForm}>
+            <form onSubmit={handleStatsSubmit} className="us-stats-form">
               <input
                 type="text"
                 placeholder="Masukkan kode atau link pendek..."
                 value={statsCode}
                 onChange={(e) => setStatsCode(e.target.value)}
-                style={{ ...styles.input, flex: 1 }}
+                className="us-input us-input--grow"
               />
               <button
                 type="submit"
                 disabled={isCheckingStats}
-                style={{
-                  ...styles.darkButton,
-                  opacity: isCheckingStats ? 0.65 : 1,
-                  cursor: isCheckingStats ? 'not-allowed' : 'pointer',
-                }}
+                className="us-btn us-btn--dark"
               >
                 {isCheckingStats ? 'Mencari...' : 'Cek'}
               </button>
             </form>
 
             {statsError && (
-              <div role="alert" style={styles.errorBox}>
+              <div role="alert" className="us-error-box">
                 {statsError}
               </div>
             )}
 
             {statsData && (
-              <div style={styles.statsResult}>
-                <div style={styles.statNumber}>{statsData.clicks}</div>
-                <div style={styles.statLabel}>Total Klik ({statsData.short_code})</div>
-                <div style={styles.metaText}>
-                  <div style={{ wordBreak: 'break-all' }}><strong>URL Asli:</strong> {statsData.original_url}</div>
+              <div className="us-stats-card">
+                <div className="us-stats-card-top">
+                  <span className="us-stats-eyebrow">Ringkasan Performa</span>
+                  <code className="us-code-chip">{statsData.short_code}</code>
+                </div>
+
+                <div className="us-stat-hero">
+                  <span className="us-stat-number">{statsData.clicks}</span>
+                  <span className="us-stat-unit">total klik tercatat</span>
+                </div>
+
+                <div className="us-meta-text">
+                  <div className="us-break-all">
+                    <strong>URL Asli:</strong> {statsData.original_url}
+                  </div>
                 </div>
               </div>
             )}
           </section>
 
-          <section style={styles.card} aria-label="Riwayat Short URL">
-            <div style={styles.historyTop}>
+          <section className="us-card" aria-label="Riwayat Short URL">
+            <div className="us-history-top">
               <div>
-                <h2 style={styles.sectionTitle}>Riwayat ({history.length})</h2>
-                <p style={styles.sectionDesc}>Klik link untuk menguji klik, bagikan, atau kustomisasi QR.</p>
+                <h2 className="us-section-title">Riwayat ({history.length})</h2>
+                <p className="us-section-desc">
+                  Klik link untuk menguji klik, bagikan, atau kustomisasi QR.
+                </p>
               </div>
               {history.length > 0 && (
                 <button
                   type="button"
                   onClick={handleClearHistory}
-                  style={styles.dangerOutlineButton}
+                  className="us-btn us-btn--danger-outline"
                 >
                   Hapus Semua
                 </button>
@@ -1144,27 +1159,27 @@ export function App() {
             </div>
 
             {history.length === 0 ? (
-              <div style={styles.emptyState}>
+              <div className="us-empty-state">
                 Belum ada riwayat URL. Buat short URL pertama Anda di atas.
               </div>
             ) : (
-              <div style={styles.historyList}>
+              <div className="us-history-list">
                 {history.map((item) => (
-                  <div key={item.short_code} style={styles.historyCard}>
-                    <div style={styles.historyCardTop}>
+                  <div key={item.short_code} className="us-history-card">
+                    <div className="us-history-card-top">
                       <a
                         href={item.short_url}
                         target="_blank"
                         rel="noreferrer"
                         onClick={() => handleLinkClick(item)}
-                        style={styles.historyLink}
+                        className="us-history-link"
                       >
                         {item.short_url}
                       </a>
-                      <span style={styles.clickPill}>{item.clicks} klik</span>
+                      <span className="us-click-pill">{item.clicks} klik</span>
                     </div>
 
-                    <div style={styles.historyUrl}>{item.original_url}</div>
+                    <div className="us-history-url">{item.original_url}</div>
 
                     {renderQrPanel(item.short_code, item.short_url)}
                     {editingCode === item.short_code && renderRenameForm(item.short_code)}
@@ -1180,509 +1195,5 @@ export function App() {
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  page: {
-    minHeight: '100vh',
-    backgroundColor: '#f1f5f9',
-    color: '#0f172a',
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    padding: '32px 16px',
-    boxSizing: 'border-box',
-  },
-  container: {
-    maxWidth: '960px',
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  header: {
-    backgroundColor: '#0f172a',
-    color: '#f8fafc',
-    padding: '24px 28px',
-    borderRadius: '14px',
-  },
-  badgeRow: {
-    display: 'flex',
-    gap: '8px',
-    flexWrap: 'wrap',
-    marginBottom: '12px',
-  },
-  badge: {
-    fontSize: '0.75rem',
-    fontWeight: 600,
-    padding: '4px 10px',
-    borderRadius: '999px',
-    backgroundColor: '#1e293b',
-    color: '#93c5fd',
-    border: '1px solid #334155',
-  },
-  title: {
-    margin: '0 0 8px',
-    fontSize: '1.75rem',
-    fontWeight: 700,
-  },
-  subtitle: {
-    margin: 0,
-    color: '#cbd5e1',
-    fontSize: '0.95rem',
-    lineHeight: 1.5,
-  },
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: '14px',
-    padding: '22px',
-    border: '1px solid #e2e8f0',
-    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)',
-  },
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-  },
-  fieldGroup: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-  },
-  label: {
-    fontSize: '0.9rem',
-    fontWeight: 600,
-    color: '#1e293b',
-  },
-  optional: {
-    fontWeight: 400,
-    color: '#64748b',
-    fontSize: '0.82rem',
-  },
-  helperText: {
-    fontSize: '0.8rem',
-    color: '#475569',
-  },
-  input: {
-    padding: '11px 14px',
-    borderRadius: '8px',
-    border: '1px solid #cbd5e1',
-    fontSize: '0.95rem',
-    outline: 'none',
-    backgroundColor: '#fff',
-    color: '#0f172a',
-  },
-  primaryButton: {
-    padding: '12px 18px',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: '#2563eb',
-    color: '#ffffff',
-    fontWeight: 600,
-    fontSize: '0.95rem',
-  },
-  darkButton: {
-    padding: '11px 18px',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: '#0f172a',
-    color: '#ffffff',
-    fontWeight: 600,
-    fontSize: '0.9rem',
-  },
-  secondaryButton: {
-    padding: '6px 12px',
-    borderRadius: '7px',
-    border: '1px solid #cbd5e1',
-    backgroundColor: '#ffffff',
-    color: '#0f172a',
-    fontWeight: 500,
-    fontSize: '0.85rem',
-    cursor: 'pointer',
-    display: 'inline-flex',
-    alignItems: 'center',
-  },
-  moreButtonActive: {
-    borderColor: '#93c5fd',
-    backgroundColor: '#eff6ff',
-    color: '#1d4ed8',
-  },
-  dangerOutlineButton: {
-    padding: '6px 12px',
-    borderRadius: '7px',
-    border: '1px solid #fecaca',
-    backgroundColor: '#fef2f2',
-    color: '#b91c1c',
-    fontWeight: 500,
-    fontSize: '0.82rem',
-    cursor: 'pointer',
-  },
-  noticeBox: {
-    marginTop: '14px',
-    padding: '11px 14px',
-    borderRadius: '8px',
-    backgroundColor: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    color: '#15803d',
-    fontSize: '0.88rem',
-    fontWeight: 500,
-  },
-  errorBox: {
-    marginTop: '14px',
-    padding: '12px 14px',
-    borderRadius: '8px',
-    backgroundColor: '#fef2f2',
-    border: '1px solid #fecaca',
-    color: '#b91c1c',
-    fontSize: '0.9rem',
-  },
-  resultBox: {
-    marginTop: '18px',
-    padding: '16px',
-    borderRadius: '10px',
-    backgroundColor: '#f8fafc',
-    border: '1px solid #cbd5e1',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-  },
-  resultHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  resultTag: {
-    fontSize: '0.78rem',
-    fontWeight: 700,
-    color: '#15803d',
-    backgroundColor: '#dcfce7',
-    padding: '3px 10px',
-    borderRadius: '999px',
-  },
-  clickPill: {
-    fontSize: '0.78rem',
-    fontWeight: 700,
-    color: '#1e40af',
-    backgroundColor: '#dbeafe',
-    padding: '3px 10px',
-    borderRadius: '999px',
-  },
-  shortUrlRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: '12px',
-    flexWrap: 'wrap',
-  },
-  shortUrlLink: {
-    fontSize: '1.05rem',
-    fontWeight: 700,
-    color: '#2563eb',
-    wordBreak: 'break-all',
-  },
-  actionsWrapper: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-  },
-  actionGroup: {
-    display: 'flex',
-    gap: '8px',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-  },
-  secondaryMenuBox: {
-    display: 'flex',
-    gap: '6px',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    padding: '8px 10px',
-    borderRadius: '8px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #e2e8f0',
-  },
-  qrBox: {
-    padding: '14px',
-    borderRadius: '10px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #cbd5e1',
-  },
-  qrLayout: {
-    display: 'flex',
-    gap: '18px',
-    flexWrap: 'wrap',
-    alignItems: 'flex-start',
-  },
-  qrPreviewCol: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '8px',
-    flex: '0 0 210px',
-  },
-  qrImage: {
-    width: '190px',
-    height: '190px',
-    borderRadius: '8px',
-    border: '1px solid #e2e8f0',
-  },
-  qrPlaceholder: {
-    width: '190px',
-    height: '190px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: '8px',
-    border: '1px dashed #cbd5e1',
-    color: '#64748b',
-    fontSize: '0.82rem',
-  },
-  qrCaption: {
-    fontSize: '0.78rem',
-    color: '#475569',
-    textAlign: 'center',
-    wordBreak: 'break-all',
-  },
-  qrControlsCol: {
-    flex: '1 1 260px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-  },
-  qrSectionLabel: {
-    fontSize: '0.8rem',
-    fontWeight: 700,
-    color: '#334155',
-  },
-  presetRow: {
-    display: 'flex',
-    gap: '6px',
-    flexWrap: 'wrap',
-  },
-  presetChip: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '5px 9px',
-    borderRadius: '999px',
-    border: '1px solid #cbd5e1',
-    fontSize: '0.76rem',
-    fontWeight: 600,
-    color: '#0f172a',
-    cursor: 'pointer',
-  },
-  swatchDot: {
-    width: '11px',
-    height: '11px',
-    borderRadius: '50%',
-    border: '1px solid #94a3b8',
-    display: 'inline-block',
-  },
-  qrColorGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-    gap: '10px',
-  },
-  qrFieldLabel: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    fontSize: '0.78rem',
-    fontWeight: 600,
-    color: '#334155',
-  },
-  colorInputWrap: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '5px 8px',
-    borderRadius: '7px',
-    border: '1px solid #cbd5e1',
-    backgroundColor: '#f8fafc',
-  },
-  colorPicker: {
-    width: '26px',
-    height: '22px',
-    padding: 0,
-    border: 'none',
-    background: 'transparent',
-    cursor: 'pointer',
-  },
-  colorHex: {
-    fontSize: '0.78rem',
-    fontFamily: 'monospace',
-    color: '#0f172a',
-  },
-  qrSelect: {
-    padding: '7px 9px',
-    borderRadius: '7px',
-    border: '1px solid #cbd5e1',
-    backgroundColor: '#ffffff',
-    color: '#0f172a',
-    fontSize: '0.82rem',
-  },
-  renameForm: {
-    display: 'flex',
-    gap: '8px',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    padding: '10px',
-    borderRadius: '8px',
-    backgroundColor: '#eef2ff',
-    border: '1px solid #c7d2fe',
-  },
-  renameInput: {
-    flex: '1 1 180px',
-    padding: '7px 10px',
-    borderRadius: '6px',
-    border: '1px solid #94a3b8',
-    fontSize: '0.86rem',
-    backgroundColor: '#ffffff',
-    color: '#0f172a',
-  },
-  metaText: {
-    fontSize: '0.85rem',
-    color: '#475569',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '20px',
-    alignItems: 'start',
-  },
-  statsHeaderRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: '10px',
-  },
-  toggleLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    fontSize: '0.8rem',
-    fontWeight: 600,
-    color: '#334155',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-  },
-  sectionTitle: {
-    margin: '0 0 4px',
-    fontSize: '1.15rem',
-    fontWeight: 700,
-  },
-  sectionDesc: {
-    margin: 0,
-    fontSize: '0.85rem',
-    color: '#64748b',
-  },
-  statsForm: {
-    display: 'flex',
-    gap: '8px',
-    marginTop: '14px',
-  },
-  statsResult: {
-    marginTop: '16px',
-    padding: '16px',
-    borderRadius: '10px',
-    backgroundColor: '#f8fafc',
-    border: '1px solid #e2e8f0',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-  },
-  statNumber: {
-    fontSize: '2rem',
-    fontWeight: 800,
-    color: '#2563eb',
-    lineHeight: 1.1,
-  },
-  statLabel: {
-    fontSize: '0.85rem',
-    fontWeight: 600,
-    color: '#334155',
-  },
-  historyTop: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: '10px',
-    marginBottom: '14px',
-  },
-  emptyState: {
-    padding: '24px 16px',
-    textAlign: 'center',
-    color: '#64748b',
-    fontSize: '0.9rem',
-    backgroundColor: '#f8fafc',
-    borderRadius: '10px',
-    border: '1px dashed #cbd5e1',
-  },
-  historyList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-    maxHeight: '420px',
-    overflowY: 'auto',
-  },
-  historyCard: {
-    padding: '12px 14px',
-    borderRadius: '10px',
-    border: '1px solid #e2e8f0',
-    backgroundColor: '#f8fafc',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-  },
-  historyCardTop: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: '8px',
-  },
-  historyLink: {
-    fontWeight: 700,
-    fontSize: '0.9rem',
-    color: '#0f172a',
-    wordBreak: 'break-all',
-  },
-  historyUrl: {
-    fontSize: '0.8rem',
-    color: '#64748b',
-    wordBreak: 'break-all',
-  },
-  miniPrimaryButton: {
-    padding: '5px 10px',
-    borderRadius: '6px',
-    border: 'none',
-    backgroundColor: '#2563eb',
-    color: '#ffffff',
-    fontSize: '0.78rem',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  miniButton: {
-    padding: '4px 9px',
-    borderRadius: '6px',
-    border: '1px solid #cbd5e1',
-    backgroundColor: '#ffffff',
-    color: '#0f172a',
-    fontSize: '0.78rem',
-    fontWeight: 500,
-    cursor: 'pointer',
-    display: 'inline-flex',
-    alignItems: 'center',
-  },
-  miniDangerButton: {
-    padding: '4px 9px',
-    borderRadius: '6px',
-    border: '1px solid #fecaca',
-    backgroundColor: '#ffffff',
-    color: '#b91c1c',
-    fontSize: '0.78rem',
-    fontWeight: 500,
-    cursor: 'pointer',
-  },
-};
 
 export default App;
