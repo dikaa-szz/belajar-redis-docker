@@ -86,3 +86,5 @@ networks:
 volumes:
   mysql_data:
   redis_data:
+
+  
