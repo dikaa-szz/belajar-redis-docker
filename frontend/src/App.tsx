@@ -2,7 +2,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import QRCode from 'qrcode';
 import './App.css';
 
-const API_BASE_URL = 'http://127.0.0.1:8001/api';
+const envApiBaseUrl =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL
+    ? String(import.meta.env.VITE_API_BASE_URL).replace(/\/+$/, '')
+    : '';
+
+const API_BASE_URL = envApiBaseUrl || 'http://127.0.0.1:8001/api';
 const HISTORY_STORAGE_KEY = 'url_shortener_history_v1';
 
 type QrErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
@@ -1195,4 +1200,5 @@ export function App() {
     </div>
   );
 }
+
 export default App;
